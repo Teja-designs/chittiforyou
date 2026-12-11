@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Message For You</title>
+<meta name="claude:search" content="A romantic date invitation designed like a chat conversation, where message bubbles appear one by one with a typing indicator, ending with Yes and No reply buttons. It looks like a messaging app with soft green and pink colors. Similar to a text-message style e-invite.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#efe6df;--head:#c2185b;--in:#ffffff;--out:#ffd6e3;--text:#2f1b24;--muted:#8a6b77;--chip:#ffffff;--line:#e5d2dc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1217;--head:#8e1347;--in:#34242c;--out:#6b2a45;--text:#fbe7ee;--muted:#c79aad;--chip:#34242c;--line:#4a3540;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1217;--head:#8e1347;--in:#34242c;--out:#6b2a45;--text:#fbe7ee;--muted:#c79aad;--chip:#34242c;--line:#4a3540;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column}
+.head{background:var(--head);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.av{width:42px;height:42px;border-radius:50%;background:#fff3;display:flex;align-items:center;justify-content:center;font-size:22px}
+.head b{display:block;font-size:17px}
+.head small{opacity:.85;font-size:12px}
+#chat{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.45;font-size:15.5px;animation:in .35s ease both;overflow-wrap:anywhere}
+.b.in{background:var(--in);align-self:flex-start;border-bottom-left-radius:4px}
+.b.out{background:var(--out);align-self:flex-end;border-bottom-right-radius:4px}
+.b small{display:block;color:var(--muted);font-size:11px;margin-top:4px;text-align:right}
+@keyframes in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.typing{align-self:flex-start;background:var(--in);padding:12px 16px;border-radius:16px;border-bottom-left-radius:4px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:d 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes d{50%{transform:translateY(-4px);opacity:.4}}
+.reply{padding:12px;border-top:1px solid var(--line);display:none;gap:10px;justify-content:center;background:var(--bg);position:sticky;bottom:0}
+.reply button{font:inherit;font-size:16px;border:0;border-radius:999px;padding:12px 26px;cursor:pointer;flex:1;max-width:200px}
+#yes{background:var(--head);color:#fff}
+#no{background:var(--chip);color:var(--text);border:1px solid var(--line)}
+.fly{position:fixed;bottom:-30px;pointer-events:none;z-index:9;animation:up 5s linear forwards}
+@keyframes up{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.b,.typing i,.fly{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head"><div class="av">💕</div><div><b>Someone Special</b><small id="status">online</small></div></div>
+  <div id="chat" aria-live="polite"></div>
+  <div class="reply" id="reply"><button id="yes">Yes! 💖</button><button id="no">No</button></div>
+</div>
+<script>
+const chat=document.getElementById('chat'),reply=document.getElementById('reply'),yes=document.getElementById('yes'),no=document.getElementById('no'),status=document.getElementById('status');
+const msgs=['Hey Loose! ❤️','Some days are ordinary, but some moments become beautiful memories because of the right person.','I have a little wish… to spend a special day with you. 🌹','📅 Date: 14th December\n❤️ Occasion: A Special Day Together\n✨ Plan: Beautiful moments, lovely conversations, smiles and unforgettable memories.','I don’t need a perfect day. I just want a little time with you to make an ordinary day extraordinary.','Will you go on a date with me on 14th December? 🥰'];
+function now(){const d=new Date();return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}
+function bubble(t,who){const d=document.createElement('div');d.className='b '+who;const s=document.createElement('span');s.style.whiteSpace='pre-line';s.textContent=t;const m=document.createElement('small');m.textContent=now();d.append(s,m);chat.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d;}
+function typing(){const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);t.scrollIntoView({behavior:'smooth',block:'end'});return t;}
+function fly(n){for(let i=0;i<n;i++){const h=document.createElement('div');h.className='fly';h.textContent=['❤️','💖','💕','🌹','✨'][i%5];h.style.left=Math.random()*95+'vw';h.style.fontSize=(18+Math.random()*22)+'px';h.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),7000);}}
+let i=0;
+function next(){
+  if(i>=msgs.length){status.textContent='online';reply.style.display='flex';reply.scrollIntoView({block:'end'});return;}
+  status.textContent='typing…';
+  const t=typing();
+  const wait=700+Math.min(msgs[i].length*14,1400);
+  setTimeout(()=>{t.remove();bubble(msgs[i],'in');i++;next();},wait);
+}
+setTimeout(next,600);
+yes.addEventListener('click',()=>{reply.style.display='none';bubble('Yes! 💖','out');fly(40);setTimeout(()=>{bubble('Yay, Loose! It’s a date! 🎉❤️ See you on the 14th!','in');},700);setTimeout(()=>{bubble('I love you ❤️💋','in');fly(25);},2000);});
+no.addEventListener('click',()=>{no.style.display='none';yes.textContent='Actually… Yes! 💖';bubble('No','out');setTimeout(()=>{bubble('That’s okay, Loose 💛 Thank you for being honest. I’m just glad I got to ask.','in');},700);});
+</script>
+</body>
+</html>
